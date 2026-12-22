@@ -13,11 +13,12 @@
     "setup": "node scripts/setup.mjs",
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down",
-    "db:migrate": "docker compose exec -T postgres psql -U tracker -d tracker_dev -v ON_ERROR_STOP=1 < backend/sql/001_schema.sql",
+    "db:migrate": "for file in backend/sql/[0-9]*.sql; do docker compose exec -T postgres psql -U tracker -d tracker_dev -v ON_ERROR_STOP=1 < \"$file\" || exit 1; done",
     "dev": "concurrently -k -n api,ui \"npm run dev -w backend\" \"npm run dev -w frontend\"",
     "test": "npm test -w backend",
     "build": "npm run build -w frontend",
-    "db:seed": "node --env-file=.env backend/scripts/seedUsers.js"
+    "db:seed": "node --env-file=.env backend/scripts/seedUsers.js",
+    "db:seed-transactions": "node --env-file=.env backend/scripts/seedTransactions.js"
   },
   "devDependencies": {
     "concurrently": "^9.2.5"
