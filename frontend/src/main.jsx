@@ -5,6 +5,7 @@ import { Toaster } from 'react-hot-toast'
 
 import App from './App'
 import { AuthProvider } from './context/AuthContext'
+import { ThemeProvider } from './context/ThemeContext'
 
 import './style.css'
 
@@ -13,24 +14,28 @@ createRoot(document.getElementById('root')).render(
 
     <BrowserRouter>
 
-      <AuthProvider>
+      <ThemeProvider>
 
-        <App />
+        <AuthProvider>
 
-        <Toaster
-          position="top-right"
-          toastOptions={{
-            duration: 3000,
-            style: {
-              borderRadius: '14px',
-              background: '#103D32',
-              color: '#ffffff',
-              padding: '16px'
-            }
-          }}
-        />
+          <App />
 
-      </AuthProvider>
+          <Toaster
+            position="top-right"
+            toastOptions={{
+              duration: 3000,
+              style: {
+                borderRadius: '14px',
+                background: '#103D32',
+                color: '#ffffff',
+                padding: '16px'
+              }
+            }}
+          />
+
+        </AuthProvider>
+
+      </ThemeProvider>
 
     </BrowserRouter>
 
