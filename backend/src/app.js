@@ -1,5 +1,6 @@
 import express from 'express'
 import helmet from 'helmet'
+import { createAuthRoutes } from './routes/authRoutes.js'
 
 export function createApp({ db, cache }) {
   const app = express()
@@ -22,6 +23,6 @@ export function createApp({ db, cache }) {
     })
   })
 
-  // Add feature routers here as you complete each milestone.
+  app.use('/api/auth', createAuthRoutes(db))
   return app
 }
