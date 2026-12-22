@@ -16,7 +16,8 @@
     "db:migrate": "docker compose exec -T postgres psql -U tracker -d tracker_dev -v ON_ERROR_STOP=1 < backend/sql/001_schema.sql",
     "dev": "concurrently -k -n api,ui \"npm run dev -w backend\" \"npm run dev -w frontend\"",
     "test": "npm test -w backend",
-    "build": "npm run build -w frontend"
+    "build": "npm run build -w frontend",
+    "db:seed": "node --env-file=.env backend/scripts/seedUsers.js"
   },
   "devDependencies": {
     "concurrently": "^9.2.5"
