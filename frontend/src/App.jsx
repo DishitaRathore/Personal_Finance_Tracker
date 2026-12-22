@@ -9,9 +9,8 @@ import {
 import { LoaderCircle } from 'lucide-react'
 
 import ProtectedRoute from './components/ProtectedRoute'
-import { useAuth } from './context/AuthContext'
 
-// Lazy-loaded pages
+import { useAuth } from './context/AuthContext'
 
 const Login = lazy(() => import('./pages/Login'))
 
@@ -19,37 +18,39 @@ const Register = lazy(() => import('./pages/Register'))
 
 const Dashboard = lazy(() => import('./pages/Dashboard'))
 
-// Loading screen
+const Transactions = lazy(
+  () => import('./pages/Transactions')
+)
 
 function LoadingScreen() {
   return (
     <div
       className="flex min-h-screen flex-col
-      items-center justify-center gap-4 bg-surface"
+      items-center justify-center gap-4
+      bg-surface dark:bg-[#0C1714]"
       role="status"
     >
+
       <LoaderCircle
         size={36}
-        className="animate-spin text-brand"
+        className="animate-spin text-emerald-600"
       />
 
       <p className="text-sm font-medium text-muted">
         Loading FinSight...
       </p>
+
     </div>
   )
 }
-
-// Main application
 
 export default function App() {
   const { isAuthenticated } = useAuth()
 
   return (
     <Suspense fallback={<LoadingScreen />}>
-      <Routes>
 
-        {/* Default route */}
+      <Routes>
 
         <Route
           path="/"
@@ -61,33 +62,23 @@ export default function App() {
           }
         />
 
-        {/* Login */}
-
         <Route
           path="/login"
           element={
-            isAuthenticated ? (
-              <Navigate to="/dashboard" replace />
-            ) : (
-              <Login />
-            )
+            isAuthenticated
+              ? <Navigate to="/dashboard" replace />
+              : <Login />
           }
         />
-
-        {/* Registration */}
 
         <Route
           path="/register"
           element={
-            isAuthenticated ? (
-              <Navigate to="/dashboard" replace />
-            ) : (
-              <Register />
-            )
+            isAuthenticated
+              ? <Navigate to="/dashboard" replace />
+              : <Register />
           }
         />
-
-        {/* Protected dashboard */}
 
         <Route
           path="/dashboard"
@@ -98,16 +89,22 @@ export default function App() {
           }
         />
 
-        {/* Unknown routes */}
-
         <Route
-          path="*"
+          path="/transactions"
           element={
-            <Navigate to="/" replace />
+            <ProtectedRoute>
+              <Transactions />
+            </ProtectedRoute>
           }
         />
 
+        <Route
+          path="*"
+          element={<Navigate to="/" replace />}
+        />
+
       </Routes>
+
     </Suspense>
   )
 }

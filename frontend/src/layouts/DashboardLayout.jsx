@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { NavLink, useLocation } from 'react-router-dom'
 
 import {
   ChartNoAxesCombined,
@@ -30,23 +31,40 @@ export default function DashboardLayout({ children }) {
 
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
-  const navigation = [
-    {
-      label: 'Overview',
-      icon: LayoutDashboard,
-      href: '#overview'
-    },
-    {
-      label: 'Analytics',
-      icon: ChartColumn,
-      href: '#analytics'
-    },
-    {
-      label: 'Transactions',
-      icon: ArrowLeftRight,
-      href: '#transactions'
-    }
-  ]
+ const location = useLocation()
+
+useEffect(() => {
+  if (!location.hash) {
+    window.scrollTo(0, 0)
+    return
+  }
+
+  const target = document.getElementById(
+    location.hash.slice(1)
+  )
+
+  target?.scrollIntoView({
+    behavior: 'smooth'
+  })
+}, [location.pathname, location.hash])
+
+const navigation = [
+  {
+    label: 'Overview',
+    icon: LayoutDashboard,
+    href: '/dashboard'
+  },
+  {
+    label: 'Analytics',
+    icon: ChartColumn,
+    href: '/dashboard#analytics'
+  },
+  {
+    label: 'Transactions',
+    icon: ArrowLeftRight,
+    href: '/transactions'
+  }
+]
 
   return (
     <div
@@ -122,24 +140,31 @@ export default function DashboardLayout({ children }) {
           </p>
 
           {navigation.map(item => {
-            const Icon = item.icon
+  const Icon = item.icon
 
-            return (
-              <a
-                key={item.label}
-                href={item.href}
-                onClick={() => setSidebarOpen(false)}
-                className="flex items-center gap-3
-                rounded-xl px-4 py-3.5 text-sm font-medium
-                text-white/80 transition-colors
-                hover:bg-white/10 hover:text-white"
-              >
-                <Icon size={19} />
+  const active =
+    location.pathname + location.hash === item.href
 
-                {item.label}
-              </a>
-            )
-          })}
+  return (
+    <NavLink
+      key={item.label}
+      to={item.href}
+      onClick={() => setSidebarOpen(false)}
+      className={`flex items-center gap-3
+      rounded-xl px-4 py-3.5 text-sm font-medium
+      transition-colors ${
+        active
+          ? 'bg-mint text-brand'
+          : 'text-white/80 hover:bg-white/10 hover:text-white'
+      }`}
+    >
+      <Icon size={19} />
+
+      {item.label}
+
+    </NavLink>
+  )
+})}
 
         </nav>
 

@@ -259,6 +259,17 @@ export default function Dashboard() {
     ]
   }, [summary, periodLabel])
 
+  useEffect(() => {
+  if (
+    analytics &&
+    !loading &&
+    window.location.hash === '#analytics'
+  ) {
+    document.getElementById('analytics')?.scrollIntoView({
+      behavior: 'smooth'
+    })
+  }
+}, [analytics, loading])
   return (
     <DashboardLayout>
 
