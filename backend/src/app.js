@@ -1,6 +1,7 @@
 import express from 'express'
 import helmet from 'helmet'
 import { createAuthRoutes } from './routes/authRoutes.js'
+import { createUserRoutes } from './routes/userRoutes.js'
 
 export function createApp({ db, cache }) {
   const app = express()
@@ -24,5 +25,6 @@ export function createApp({ db, cache }) {
   })
 
   app.use('/api/auth', createAuthRoutes(db))
+  app.use('/api', createUserRoutes(db))
   return app
 }

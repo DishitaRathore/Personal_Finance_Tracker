@@ -1,5 +1,12 @@
-import { registerSchema } from '../validators/authValidator.js'
-import { registerUser } from '../services/authService.js'
+import {
+  registerSchema,
+  loginSchema
+} from '../validators/authValidator.js'
+
+import {
+  registerUser,
+  loginUser
+} from '../services/authService.js'
 
 export function createAuthController(db) {
   async function register(req, res) {
@@ -42,5 +49,44 @@ export function createAuthController(db) {
     }
   }
 
-  return { register }
+    async function login(req, res) {
+    const validation = loginSchema.safeParse(req.body)
+
+    if (!validation.success) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please provide a valid email and password'
+      })
+    }
+
+    try {
+      const result = await loginUser(db, validation.data)
+
+      if (!result) {
+        return res.status(401).json({
+          success: false,
+          message: 'Invalid email or password'
+        })
+      }
+
+      res.set('Cache-Control', 'no-store')
+
+      return res.status(200).json({
+        success: true,
+        message: 'Login successful',
+        token: result.token,
+        user: result.user
+      })
+
+    } catch (error) {
+      console.error('Login failed', error.code ?? error.name)
+
+      return res.status(500).json({
+        success: false,
+        message: 'Unable to login'
+      })
+    }
+  }
+
+  return { register, login }
 }

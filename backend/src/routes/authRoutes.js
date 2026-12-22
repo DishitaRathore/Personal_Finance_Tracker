@@ -11,5 +11,7 @@ export function createAuthRoutes(db) {
 
   router.post('/register', authController.register)
 
+  router.post('/login', authController.login)
+
   return router
 }
