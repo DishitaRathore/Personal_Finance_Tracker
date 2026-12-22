@@ -1,14 +1,80 @@
-:root { color: #19322c; background: #f5f3eb; font: 17px/1.5 system-ui, sans-serif }
-main { max-width: 33rem; margin: 9vh auto; padding: 1.5rem }
-header, dl div { display: flex; justify-content: space-between; align-items: center }
-header { padding-bottom: 1rem; border-bottom: 2px solid #19322c }
-span { font: bold .74rem monospace; letter-spacing: .12em }
-h1 { font: 500 clamp(2.5rem,7vw,4.3rem)/1.05 Georgia, serif; letter-spacing: -0.05em; margin: 3rem 0 1rem }
-dl { background: white; padding: .5rem 1.2rem; border-radius: .8rem; margin: 1.8rem 0 }
-dl div { padding: 1rem 0; border-bottom: 1px solid #d8dfd9 }
-dl div:last-child { border: 0 }
-dd { color: #a5442b; font-weight: 650; margin-left: .5rem }
-dd[data-status=ready] { color: #12704d }
-button { background: #19322c; color: white; border: none; padding: .8rem 1.25rem; border-radius: 2rem; cursor: pointer; font: inherit }
-button:disabled { opacity: .6 }
-footer { color: #4d655e; margin-top: 1.5rem; font-size: .9rem }
+@import "tailwindcss";
+@import "@fontsource-variable/plus-jakarta-sans";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans Variable", sans-serif;
+
+  --color-brand: #103d32;
+  --color-brand-light: #16845b;
+  --color-brand-dark: #092b23;
+
+  --color-mint: #d9f5e5;
+  --color-surface: #f7f8f5;
+
+  --color-ink: #182823;
+  --color-muted: #64756e;
+
+  --color-income: #16845b;
+  --color-expense: #dc5252;
+  --color-gold: #e8cc89;
+}
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+    font-family: var(--font-sans);
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  input,
+  button,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-brand-light);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background-color: var(--color-mint);
+    color: var(--color-brand);
+  }
+}
+
+@layer components {
+  .primary-btn {
+    @apply rounded-xl bg-brand px-5 py-3
+    font-semibold text-white transition-colors
+    hover:bg-brand-light disabled:opacity-50;
+  }
+
+  .input-field {
+    @apply w-full rounded-xl border border-slate-200
+    bg-white px-4 py-3 text-ink
+    placeholder:text-slate-400
+    focus:border-brand-light
+    focus:ring-2 focus:ring-emerald-100;
+  }
+
+  .finance-card {
+    @apply rounded-2xl border border-slate-200/70
+    bg-white p-6 shadow-sm;
+  }
+}
