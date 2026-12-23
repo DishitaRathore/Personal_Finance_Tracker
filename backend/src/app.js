@@ -17,6 +17,10 @@ import {
   createCategoryRoutes
 } from './routes/categoryRoutes.js'
 
+import {
+  createAnalyticsRoutes
+} from './routes/analyticsRoutes.js'
+
 export function createApp({ db, cache }) {
   const app = express()
 
@@ -48,6 +52,7 @@ export function createApp({ db, cache }) {
       .status(ok ? 200 : 503)
       .json({
         ok,
+
         postgres: postgresReady
           ? 'ready'
           : 'unavailable',
@@ -58,26 +63,39 @@ export function createApp({ db, cache }) {
       })
   })
 
-  // Authentication routes
+  // Authentication
 
-  app.use('/api/auth', createAuthRoutes(db))
+  app.use(
+    '/api/auth',
+    createAuthRoutes(db)
+  )
 
-  // User routes
+  // User management
 
-  app.use('/api', createUserRoutes(db))
+  app.use(
+    '/api',
+    createUserRoutes(db)
+  )
 
-  // Transaction routes
+  // Transaction management
 
   app.use(
     '/api/transactions',
     createTransactionRoutes(db)
   )
 
-  // Category routes
+  // Categories
 
   app.use(
     '/api/categories',
     createCategoryRoutes(db, cache)
+  )
+
+  // Financial analytics
+
+  app.use(
+    '/api/analytics',
+    createAnalyticsRoutes(db, cache)
   )
 
   // Unknown API routes
@@ -89,7 +107,7 @@ export function createApp({ db, cache }) {
     })
   })
 
-  // Central error handler
+  // Central error handling
 
   app.use((error, req, res, next) => {
     if (res.headersSent) {
