@@ -1,3 +1,9 @@
+import FinancialInsights from
+  '../components/dashboard/FinancialInsights'
+
+import {
+  getPreviousMonth
+} from '../utils/financialInsights'
 import {
   useState,
   useEffect,
@@ -112,6 +118,11 @@ export default function Dashboard() {
   )
 
   const [analytics, setAnalytics] = useState(null)
+  const [previousAnalytics, setPreviousAnalytics] =
+  useState(null)
+
+const [insightsError, setInsightsError] =
+  useState('')
 
   const [transactions, setTransactions] = useState([])
 
@@ -140,78 +151,111 @@ export default function Dashboard() {
   }, [])
 
   useEffect(() => {
-    let active = true
+  let active = true
 
-    async function loadDashboard() {
-      setLoading(true)
-      setError('')
+  async function loadDashboard() {
+    setLoading(true)
+    setError('')
+    setInsightsError('')
+    setPreviousAnalytics(null)
 
-      try {
-        const analyticsParams = new URLSearchParams({
-          period,
-          year: String(year)
-        })
+    try {
+      const analyticsParams = new URLSearchParams({
+        period,
+        year: String(year)
+      })
 
-        if (period === 'month') {
-          analyticsParams.set('month', String(month))
-        }
+      if (period === 'month') {
+        analyticsParams.set('month', String(month))
+      }
 
-        const { from, to } = getPeriodDates(
-          year,
-          month,
-          period
-        )
+      const { from, to } = getPeriodDates(
+        year,
+        month,
+        period
+      )
 
-        const transactionParams = new URLSearchParams({
-          page: '1',
-          pageSize: '5',
-          from,
-          to
-        })
+      const transactionParams = new URLSearchParams({
+        page: '1',
+        pageSize: '5',
+        from,
+        to
+      })
 
-        const [
-          analyticsResponse,
-          transactionResponse
-        ] = await Promise.all([
-          request(`/analytics?${analyticsParams}`),
+      const previousMonth = getPreviousMonth(
+        year,
+        month
+      )
 
-          request(`/transactions?${transactionParams}`)
-        ])
+      const previousParams = new URLSearchParams({
+        period: 'month',
+        year: String(previousMonth.year),
+        month: String(previousMonth.month)
+      })
 
-        if (!active) return
+      const [
+        analyticsResponse,
+        transactionResponse,
+        previousResponse
+      ] = await Promise.all([
 
-        setAnalytics(analyticsResponse.analytics)
+        request(`/analytics?${analyticsParams}`),
 
-        setTransactions(
-          transactionResponse.transactions
-        )
+        request(`/transactions?${transactionParams}`),
 
-      } catch (err) {
-        if (!active) return
+        period === 'month'
+          ? request(`/analytics?${previousParams}`)
+              .catch(() => null)
+          : Promise.resolve(null)
 
-        setError(
-          err.message || 'Unable to load dashboard data'
-        )
-      } finally {
-        if (active) {
-          setLoading(false)
+      ])
+
+      if (!active) return
+
+      setAnalytics(analyticsResponse.analytics)
+
+      setTransactions(
+        transactionResponse.transactions
+      )
+
+      if (period === 'month') {
+        if (previousResponse?.analytics) {
+          setPreviousAnalytics(
+            previousResponse.analytics
+          )
+        } else {
+          setInsightsError(
+            'Previous month comparison is temporarily unavailable.'
+          )
         }
       }
+
+    } catch (err) {
+      if (!active) return
+
+      setError(
+        err.message || 'Unable to load dashboard data'
+      )
+    } finally {
+      if (active) {
+        setLoading(false)
+      }
     }
+  }
 
-    loadDashboard()
+  loadDashboard()
 
-    return () => {
-      active = false
-    }
+  return () => {
+    active = false
+  }
 
-  }, [
-    year,
-    month,
-    period,
-    request,
-    refreshKey
-  ])
+}, [
+  year,
+  month,
+  period,
+  request,
+  refreshKey
+])
 
   const summary = analytics?.summary
 
@@ -491,9 +535,34 @@ export default function Dashboard() {
               </div>
             )}
 
-            {/* Charts */}
+           {/* Financial intelligence */}
 
-            <FinancialCharts analytics={analytics} />
+{period === 'month' && previousAnalytics && (
+
+  <FinancialInsights
+    key={`${year}-${month}`}
+    currentAnalytics={analytics}
+    previousAnalytics={previousAnalytics}
+    year={year}
+    month={month}
+  />
+
+)}
+
+{period === 'month' && insightsError && (
+
+  <div
+    className="rounded-xl border border-amber-200
+    bg-amber-50 p-4 text-sm text-amber-800"
+  >
+    {insightsError}
+  </div>
+
+)}
+
+{/* Charts */}
+
+<FinancialCharts analytics={analytics} />
 
             {/* Transactions */}
 
