@@ -1,4 +1,7 @@
-import { lazy, Suspense } from 'react'
+import {
+  lazy,
+  Suspense
+} from 'react'
 
 import {
   Routes,
@@ -10,9 +13,12 @@ import { LoaderCircle } from 'lucide-react'
 
 import ProtectedRoute from './components/ProtectedRoute'
 
+import AdminAccountSelector from
+  './components/AdminAccountSelector'
+
 import { useAuth } from './context/AuthContext'
 
-// Lazy-loaded application pages
+// Lazy-loaded pages
 
 const Login = lazy(
   () => import('./pages/Login')
@@ -34,7 +40,7 @@ const Admin = lazy(
   () => import('./pages/Admin')
 )
 
-// Loading fallback
+// Loading screen
 
 function LoadingScreen() {
   return (
@@ -61,9 +67,36 @@ function LoadingScreen() {
   )
 }
 
-// Main application
+// Financial account workspace
+
+function FinancialWorkspace({ children }) {
+
+  const {
+    isAdmin,
+    activeAccount
+  } = useAuth()
+
+  return (
+    <>
+
+      {isAdmin && (
+        <AdminAccountSelector />
+      )}
+
+      <div key={activeAccount?.id}>
+
+        {children}
+
+      </div>
+
+    </>
+  )
+}
+
+// Application routes
 
 export default function App() {
+
   const { isAuthenticated } = useAuth()
 
   return (
@@ -87,7 +120,7 @@ export default function App() {
           }
         />
 
-        {/* Login page */}
+        {/* Login */}
 
         <Route
           path="/login"
@@ -100,7 +133,7 @@ export default function App() {
           }
         />
 
-        {/* Registration page */}
+        {/* Registration */}
 
         <Route
           path="/register"
@@ -113,35 +146,49 @@ export default function App() {
           }
         />
 
-        {/* Personal dashboard */}
+        {/* Financial dashboard */}
 
         <Route
           path="/dashboard"
           element={
             <ProtectedRoute>
-              <Dashboard />
+
+              <FinancialWorkspace>
+
+                <Dashboard />
+
+              </FinancialWorkspace>
+
             </ProtectedRoute>
           }
         />
 
-        {/* Transactions */}
+        {/* Transaction management */}
 
         <Route
           path="/transactions"
           element={
             <ProtectedRoute>
-              <Transactions />
+
+              <FinancialWorkspace>
+
+                <Transactions />
+
+              </FinancialWorkspace>
+
             </ProtectedRoute>
           }
         />
 
-        {/* Administrator-only dashboard */}
+        {/* Administrator management */}
 
         <Route
           path="/admin"
           element={
             <ProtectedRoute allowedRoles={['admin']}>
+
               <Admin />
+
             </ProtectedRoute>
           }
         />
