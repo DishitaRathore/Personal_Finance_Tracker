@@ -1,3 +1,5 @@
+import swagger from 'swagger-ui-express'
+import { spec } from './openapi.js'
 import express from 'express'
 import helmet from 'helmet'
 
@@ -24,7 +26,15 @@ import {
 export function createApp({ db, cache }) {
   const app = express()
 
-  app.use(helmet())
+  app.use(helmet({ contentSecurityPolicy: { directives: {
+    upgradeInsecureRequests: process.env.NODE_ENV === 'production' ? [] : null
+  } } }))
+
+  app.get('/api/openapi.json', (_req, res) => res.json(spec))
+  app.use('/api/docs', swagger.serve, swagger.setup(null, {
+    customSiteTitle: 'FinSight API',
+    swaggerOptions: { url: '/api/openapi.json', validatorUrl: null, persistAuthorization: false }
+  }))
 
   app.use(express.json({
     limit: '16kb'
