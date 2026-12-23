@@ -77,7 +77,7 @@ export function createAnalyticsController(db, cache) {
 
       const cacheKey = [
         'finsight',
-        'analytics',
+        'analytics:v2',
         userId,
         `v${version}`,
         period,

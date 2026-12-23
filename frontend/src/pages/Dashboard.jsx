@@ -1,3 +1,4 @@
+import ExpenseReview from '../components/dashboard/ExpenseReview'
 import FinancialInsights from
   '../components/dashboard/FinancialInsights'
 
@@ -534,6 +535,8 @@ const [insightsError, setInsightsError] =
                 your financial history.
               </div>
             )}
+
+            <ExpenseReview review={analytics.review} />
 
            {/* Financial intelligence */}
 

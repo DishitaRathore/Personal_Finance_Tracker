@@ -1,3 +1,5 @@
+import { expenseReview } from './expenseReview.js'
+
 const MONTH_NAMES = [
   'Jan', 'Feb', 'Mar', 'Apr',
   'May', 'Jun', 'Jul', 'Aug',
@@ -305,6 +307,7 @@ export async function getAnalytics(
     summary,
     categoryBreakdown,
     monthlyTrends,
+    review,
     dailyTrends
   ] = await Promise.all([
 
@@ -323,6 +326,7 @@ export async function getAnalytics(
     ),
 
     getMonthlyTrends(db, userId, year),
+    expenseReview(db, userId, startDate, endDate),
 
     period === 'month'
       ? getDailyTrends(
@@ -348,6 +352,7 @@ export async function getAnalytics(
     summary,
     categoryBreakdown,
     monthlyTrends,
+    review,
     dailyTrends
   }
 }
