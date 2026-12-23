@@ -1,0 +1,24 @@
+name: Verify FinSight
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run setup
+      - run: npm run db:up
+      - run: npm run db:migrate
+      - run: npm run db:seed
+      - run: npm run db:seed-transactions
+      - run: npm test
+      - run: npm run build
+      - run: npm run db:down
+        if: always()

@@ -8,6 +8,8 @@ const config = [
   'REDIS_URL=redis://127.0.0.1:6380',
   'JWT_SECRET=' + randomBytes(32).toString('hex'),
   'PORT=4000',
+  ...['ADMIN', 'USER', 'VIEWER'].map(role =>
+    'DEMO_' + role + '_PASSWORD=Fin9' + randomBytes(16).toString('hex')),
   ''
 ].join('\n')
 

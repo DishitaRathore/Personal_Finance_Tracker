@@ -7,7 +7,7 @@ if (!process.env.DATABASE_URL) {
   throw new Error('DATABASE_URL is missing')
 }
 
-if (process.env.NODE_ENV === 'production') {
+if (process.env.NODE_ENV === 'production' && process.env.SEED_DEMO !== '1') {
   throw new Error('Local demo seeding is disabled in production')
 }
 

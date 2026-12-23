@@ -5,6 +5,7 @@ export async function expenseReview(db, userId, start, end) {
     WITH months AS (
       SELECT generate_series($2::date::timestamp,
         $3::date - interval '1 month', interval '1 month') AS m
+      LIMIT 12 -- API ranges are one month or one year. Bound the planner estimate.
     ), history AS (
       SELECT m, category_id, count(*) AS samples,
         percentile_cont(0.25) WITHIN GROUP (ORDER BY amount_paise) AS q1,

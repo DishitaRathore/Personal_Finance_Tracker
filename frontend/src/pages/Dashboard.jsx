@@ -6,6 +6,8 @@ import {
   getPreviousMonth
 } from '../utils/financialInsights'
 import {
+  lazy,
+  Suspense,
   useState,
   useEffect,
   useMemo,
@@ -27,8 +29,6 @@ import DashboardLayout from '../layouts/DashboardLayout'
 
 import StatCard from '../components/dashboard/StatCard'
 
-import FinancialCharts from
-  '../components/dashboard/FinancialCharts'
 
 import RecentTransactions from
   '../components/dashboard/RecentTransactions'
@@ -36,6 +36,8 @@ import RecentTransactions from
 import { useAuth } from '../context/AuthContext'
 
 import { formatCurrency } from '../utils/formatCurrency'
+
+const FinancialCharts = lazy(() => import('../components/dashboard/FinancialCharts'))
 
 const MONTHS = [
   'January',
@@ -104,7 +106,7 @@ function DashboardSkeleton() {
 }
 
 export default function Dashboard() {
-  const { user, request, isReadOnly } = useAuth()
+  const { user, request, isReadOnly, activeAccount, isManagingOtherAccount } = useAuth()
 
   const currentDate = new Date()
 
@@ -333,7 +335,7 @@ const [insightsError, setInsightsError] =
               className="mb-2 text-sm font-medium
               text-muted dark:text-slate-400"
             >
-              Welcome back, {displayName}
+              {isManagingOtherAccount ? `Viewing ${activeAccount.email}` : `Welcome back, ${displayName}`}
             </p>
 
             <h1
@@ -565,7 +567,9 @@ const [insightsError, setInsightsError] =
 
 {/* Charts */}
 
-<FinancialCharts analytics={analytics} />
+<Suspense fallback={<p role="status">Loading charts…</p>}>
+  <FinancialCharts analytics={analytics} />
+</Suspense>
 
             {/* Transactions */}
 

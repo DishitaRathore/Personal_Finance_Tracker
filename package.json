@@ -18,7 +18,10 @@
     "test": "npm test -w backend",
     "build": "npm run build -w frontend",
     "db:seed": "node --env-file=.env backend/scripts/seedUsers.js",
-    "db:seed-transactions": "node --env-file=.env backend/scripts/seedTransactions.js"
+    "db:seed-transactions": "node --env-file=.env backend/scripts/seedTransactions.js",
+    "benchmark": "node --env-file=.env backend/scripts/benchmark.js",
+    "start": "node backend/src/server.js",
+    "migrate": "node backend/scripts/migrate.js"
   },
   "devDependencies": {
     "concurrently": "^9.2.5"
