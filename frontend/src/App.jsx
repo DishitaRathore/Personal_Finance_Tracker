@@ -12,23 +12,37 @@ import ProtectedRoute from './components/ProtectedRoute'
 
 import { useAuth } from './context/AuthContext'
 
-const Login = lazy(() => import('./pages/Login'))
+// Lazy-loaded application pages
 
-const Register = lazy(() => import('./pages/Register'))
+const Login = lazy(
+  () => import('./pages/Login')
+)
 
-const Dashboard = lazy(() => import('./pages/Dashboard'))
+const Register = lazy(
+  () => import('./pages/Register')
+)
+
+const Dashboard = lazy(
+  () => import('./pages/Dashboard')
+)
 
 const Transactions = lazy(
   () => import('./pages/Transactions')
 )
 
+const Admin = lazy(
+  () => import('./pages/Admin')
+)
+
+// Loading fallback
+
 function LoadingScreen() {
   return (
     <div
+      role="status"
       className="flex min-h-screen flex-col
       items-center justify-center gap-4
       bg-surface dark:bg-[#0C1714]"
-      role="status"
     >
 
       <LoaderCircle
@@ -36,13 +50,18 @@ function LoadingScreen() {
         className="animate-spin text-emerald-600"
       />
 
-      <p className="text-sm font-medium text-muted">
+      <p
+        className="text-sm font-medium
+        text-muted dark:text-slate-300"
+      >
         Loading FinSight...
       </p>
 
     </div>
   )
 }
+
+// Main application
 
 export default function App() {
   const { isAuthenticated } = useAuth()
@@ -52,33 +71,49 @@ export default function App() {
 
       <Routes>
 
+        {/* Default route */}
+
         <Route
           path="/"
           element={
             <Navigate
-              to={isAuthenticated ? '/dashboard' : '/login'}
+              to={
+                isAuthenticated
+                  ? '/dashboard'
+                  : '/login'
+              }
               replace
             />
           }
         />
 
+        {/* Login page */}
+
         <Route
           path="/login"
           element={
-            isAuthenticated
-              ? <Navigate to="/dashboard" replace />
-              : <Login />
+            isAuthenticated ? (
+              <Navigate to="/dashboard" replace />
+            ) : (
+              <Login />
+            )
           }
         />
+
+        {/* Registration page */}
 
         <Route
           path="/register"
           element={
-            isAuthenticated
-              ? <Navigate to="/dashboard" replace />
-              : <Register />
+            isAuthenticated ? (
+              <Navigate to="/dashboard" replace />
+            ) : (
+              <Register />
+            )
           }
         />
+
+        {/* Personal dashboard */}
 
         <Route
           path="/dashboard"
@@ -89,6 +124,8 @@ export default function App() {
           }
         />
 
+        {/* Transactions */}
+
         <Route
           path="/transactions"
           element={
@@ -98,9 +135,24 @@ export default function App() {
           }
         />
 
+        {/* Administrator-only dashboard */}
+
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute allowedRoles={['admin']}>
+              <Admin />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Unknown routes */}
+
         <Route
           path="*"
-          element={<Navigate to="/" replace />}
+          element={
+            <Navigate to="/" replace />
+          }
         />
 
       </Routes>

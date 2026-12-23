@@ -1,5 +1,12 @@
-import { useState, useEffect } from 'react'
-import { NavLink, useLocation } from 'react-router-dom'
+import {
+  useState,
+  useEffect
+} from 'react'
+
+import {
+  NavLink,
+  useLocation
+} from 'react-router-dom'
 
 import {
   ChartNoAxesCombined,
@@ -13,14 +20,21 @@ import {
   LogOut,
   Menu,
   X,
-  ShieldCheck
+  ShieldCheck,
+  Users
 } from 'lucide-react'
 
 import { useAuth } from '../context/AuthContext'
+
 import { useTheme } from '../context/ThemeContext'
 
 export default function DashboardLayout({ children }) {
-  const { user, logout } = useAuth()
+
+  const {
+    user,
+    logout,
+    isAdmin
+  } = useAuth()
 
   const {
     darkMode,
@@ -29,42 +43,62 @@ export default function DashboardLayout({ children }) {
     togglePrivacy
   } = useTheme()
 
+  const location = useLocation()
+
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
- const location = useLocation()
+  useEffect(() => {
 
-useEffect(() => {
-  if (!location.hash) {
-    window.scrollTo(0, 0)
-    return
-  }
+    setSidebarOpen(false)
 
-  const target = document.getElementById(
-    location.hash.slice(1)
-  )
+    if (!location.hash) {
+      window.scrollTo(0, 0)
+      return
+    }
 
-  target?.scrollIntoView({
-    behavior: 'smooth'
-  })
-}, [location.pathname, location.hash])
+    const target = document.getElementById(
+      location.hash.slice(1)
+    )
 
-const navigation = [
-  {
-    label: 'Overview',
-    icon: LayoutDashboard,
-    href: '/dashboard'
-  },
-  {
-    label: 'Analytics',
-    icon: ChartColumn,
-    href: '/dashboard#analytics'
-  },
-  {
-    label: 'Transactions',
-    icon: ArrowLeftRight,
-    href: '/transactions'
-  }
-]
+    target?.scrollIntoView({
+      behavior: 'smooth'
+    })
+
+  }, [location.pathname, location.hash])
+
+  useEffect(() => {
+
+    function handleEscape(event) {
+      if (event.key === 'Escape') {
+        setSidebarOpen(false)
+      }
+    }
+
+    window.addEventListener('keydown', handleEscape)
+
+    return () => {
+      window.removeEventListener('keydown', handleEscape)
+    }
+
+  }, [])
+
+  const navigation = [
+    {
+      label: 'Overview',
+      icon: LayoutDashboard,
+      href: '/dashboard'
+    },
+    {
+      label: 'Transactions',
+      icon: ArrowLeftRight,
+      href: '/transactions'
+    },
+    {
+      label: 'Analytics',
+      icon: ChartColumn,
+      href: '/dashboard#analytics'
+    }
+  ]
 
   return (
     <div
@@ -88,8 +122,9 @@ const navigation = [
 
       <aside
         className={`fixed inset-y-0 left-0 z-50
-        flex w-64 flex-col bg-brand px-5 py-7
-        text-white transition-transform duration-300
+        flex w-64 flex-col overflow-y-auto
+        bg-brand px-5 py-7 text-white
+        transition-transform duration-300
         dark:bg-[#102C24] lg:translate-x-0 ${
           sidebarOpen
             ? 'translate-x-0'
@@ -101,35 +136,43 @@ const navigation = [
 
         <div className="flex items-center justify-between">
 
-          <div className="flex items-center gap-3">
+          <NavLink
+            to="/dashboard"
+            className="flex items-center gap-3"
+          >
 
             <div className="rounded-xl bg-mint p-2.5">
+
               <ChartNoAxesCombined
                 size={25}
                 className="text-brand"
               />
+
             </div>
 
             <span className="text-2xl font-bold tracking-tight">
               FinSight
             </span>
 
-          </div>
+          </NavLink>
 
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
-            className="lg:hidden"
             aria-label="Close sidebar"
+            className="lg:hidden"
           >
             <X size={22} />
           </button>
 
         </div>
 
-        {/* Navigation */}
+        {/* Main navigation */}
 
-        <nav className="mt-12 space-y-2">
+        <nav
+          className="mt-12 space-y-2"
+          aria-label="Main navigation"
+        >
 
           <p
             className="mb-4 px-4 text-[11px]
@@ -140,33 +183,76 @@ const navigation = [
           </p>
 
           {navigation.map(item => {
-  const Icon = item.icon
 
-  const active =
-    location.pathname + location.hash === item.href
+            const Icon = item.icon
 
-  return (
-    <NavLink
-      key={item.label}
-      to={item.href}
-      onClick={() => setSidebarOpen(false)}
-      className={`flex items-center gap-3
-      rounded-xl px-4 py-3.5 text-sm font-medium
-      transition-colors ${
-        active
-          ? 'bg-mint text-brand'
-          : 'text-white/80 hover:bg-white/10 hover:text-white'
-      }`}
-    >
-      <Icon size={19} />
+            const active =
+              location.pathname + location.hash === item.href
 
-      {item.label}
+            return (
+              <NavLink
+                key={item.label}
+                to={item.href}
+                onClick={() => setSidebarOpen(false)}
+                className={`flex items-center gap-3
+                rounded-xl px-4 py-3.5 text-sm
+                font-medium transition-colors ${
+                  active
+                    ? 'bg-mint text-brand'
+                    : 'text-white/80 hover:bg-white/10 hover:text-white'
+                }`}
+              >
 
-    </NavLink>
-  )
-})}
+                <Icon size={19} />
+
+                {item.label}
+
+              </NavLink>
+            )
+          })}
 
         </nav>
+
+        {/* Administrator-only navigation */}
+
+        {isAdmin && (
+
+          <nav
+            className="mt-8 border-t border-white/10 pt-6"
+            aria-label="Administration"
+          >
+
+            <p
+              className="mb-4 px-4 text-[11px]
+              font-semibold uppercase tracking-[0.2em]
+              text-white/50"
+            >
+              Administration
+            </p>
+
+            <NavLink
+              to="/admin"
+              onClick={() => setSidebarOpen(false)}
+              className={({ isActive }) =>
+                `flex items-center gap-3 rounded-xl
+                px-4 py-3.5 text-sm font-medium
+                transition-colors ${
+                  isActive
+                    ? 'bg-mint text-brand'
+                    : 'text-white/80 hover:bg-white/10 hover:text-white'
+                }`
+              }
+            >
+
+              <Users size={19} />
+
+              User management
+
+            </NavLink>
+
+          </nav>
+
+        )}
 
         {/* Preferences */}
 
@@ -183,20 +269,29 @@ const navigation = [
             Preferences
           </p>
 
+          {/* Theme switch */}
+
           <button
             type="button"
             onClick={toggleTheme}
             aria-pressed={darkMode}
             className="flex w-full items-center
             gap-3 rounded-xl px-4 py-3 text-sm
-            text-white/80 hover:bg-white/10"
+            text-white/80 transition-colors
+            hover:bg-white/10"
           >
+
             {darkMode
               ? <Sun size={19} />
               : <Moon size={19} />}
 
-            {darkMode ? 'Light mode' : 'Dark mode'}
+            {darkMode
+              ? 'Light mode'
+              : 'Dark mode'}
+
           </button>
+
+          {/* Privacy switch */}
 
           <button
             type="button"
@@ -204,18 +299,23 @@ const navigation = [
             aria-pressed={privacyMode}
             className="flex w-full items-center
             gap-3 rounded-xl px-4 py-3 text-sm
-            text-white/80 hover:bg-white/10"
+            text-white/80 transition-colors
+            hover:bg-white/10"
           >
+
             {privacyMode
               ? <Eye size={19} />
               : <EyeOff size={19} />}
 
-            {privacyMode ? 'Show amounts' : 'Hide amounts'}
+            {privacyMode
+              ? 'Show amounts'
+              : 'Hide amounts'}
+
           </button>
 
         </div>
 
-        {/* User profile */}
+        {/* Account information */}
 
         <div className="mt-auto pt-8">
 
@@ -228,22 +328,32 @@ const navigation = [
                 items-center justify-center rounded-full
                 bg-mint font-bold text-brand"
               >
-                {user?.email?.charAt(0).toUpperCase()}
+
+                {privacyMode
+                  ? '•'
+                  : user?.email?.charAt(0).toUpperCase()}
+
               </div>
 
               <div className="min-w-0">
 
                 <p className="truncate text-sm font-semibold">
-                  {user?.email?.split('@')[0]}
+
+                  {privacyMode
+                    ? 'Private account'
+                    : user?.email?.split('@')[0]}
+
                 </p>
 
                 <p
                   className="mt-1 flex items-center gap-1
                   text-xs capitalize text-white/65"
                 >
+
                   <ShieldCheck size={13} />
 
                   {user?.role}
+
                 </p>
 
               </div>
@@ -252,23 +362,28 @@ const navigation = [
 
           </div>
 
+          {/* Logout */}
+
           <button
             type="button"
             onClick={logout}
             className="mt-4 flex w-full items-center
             gap-3 rounded-xl px-4 py-3 text-sm
-            text-white/80 hover:bg-white/10"
+            text-white/80 transition-colors
+            hover:bg-white/10"
           >
+
             <LogOut size={19} />
 
             Sign out
+
           </button>
 
         </div>
 
       </aside>
 
-      {/* Main content */}
+      {/* Main content area */}
 
       <div className="lg:ml-64">
 
@@ -281,7 +396,10 @@ const navigation = [
           lg:hidden"
         >
 
-          <div className="flex items-center gap-2">
+          <NavLink
+            to="/dashboard"
+            className="flex items-center gap-2"
+          >
 
             <ChartNoAxesCombined size={24} />
 
@@ -289,19 +407,23 @@ const navigation = [
               FinSight
             </span>
 
-          </div>
+          </NavLink>
 
           <button
             type="button"
             onClick={() => setSidebarOpen(true)}
             aria-label="Open navigation"
+            aria-expanded={sidebarOpen}
           >
             <Menu size={24} />
           </button>
 
         </header>
 
-        <main className="mx-auto max-w-[1600px] p-5 sm:p-8 xl:p-10">
+        <main
+          className="mx-auto max-w-[1600px]
+          p-5 sm:p-8 xl:p-10"
+        >
           {children}
         </main>
 
